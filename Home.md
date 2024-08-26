@@ -2,6 +2,8 @@ Welcome to the Werewolf wiki!
 
 ## Development
 
+- Setting up and running stuff locally:
+    - [Developer How To](Dev-Howto.md)
 - Writing a new game mode:
     - [Language Description](LogicLanguage.md)
     - [List of all node Methods](Node-Methods.md) (auto generated)
