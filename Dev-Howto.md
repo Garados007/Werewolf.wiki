@@ -15,12 +15,16 @@ everything running on a development system.
     - docker
     - git
 2. Clone the project including all submodules using git
-3. Obtain pronto token for the development server
-4. Add a `.env` file in the project root with the following settings:
+3. Decide which pronto you want to use (see [Local pronto](#local-pronto)):
+    - a **local pronto** (default for `build-and-run.sh`, no token needed), or
+    - the shared pronto at `https://pronto.2complex.de`. You need a token for
+      the development server from the maintainer.
+4. Only if you want to run the docker stack: add a `.env` file in the project
+   root with the following settings:
     ```conf
     GAME_SERVER_NAME="DEV <your server name>"
-    GAME_SERVER_DOMAIN=http://localhost:8015
-    PRONTO_URL=https://pronto.2complex.de
+    GAME_SERVER_DOMAIN=http://localhost:8100
+    PRONTO_URL=<your pronto url>
     PRONTO_TOKEN=<your token>
     PRONTO_DEVELOPER=true
     PRONTO_MAX_CLIENTS_ENABLED=true
@@ -28,11 +32,14 @@ everything running on a development system.
     PRONTO_MAX_ROOMS_ENABLED=true
     PRONTO_MAX_ROOMS=10
     ```
-    You can use any port in the `GAME_SERVER_DOMAIN` section. If you start this
-    on a different maschine in your network, you have to provide the respective
-    ip. In most cases `localhost` is enough and you wont leak any ip address.
+    If you start this on a different maschine in your network, you have to
+    provide the respective ip. In most cases `localhost` is enough and you wont
+    leak any ip address.
 
     `PRONTO_MAX_*` is optional and can be set to any value or omitted entirely.
+
+    This file is only read by `docker compose`. `build-and-run.sh` ignores it
+    (see below).
 5. Add a `maintenance.key` file in the project root with a random string. No
    trailing whitespace or newline is allowed. This file is used for the docker
    setup and the `docker/update.sh` script.
@@ -51,6 +58,34 @@ multiple times. Some code files are generated on the fly and the file index in
 the build system isn't updated.
 
 The server will start on port 8015 by default.
+
+The script does **not** read the `.env` file in the project root. Without
+further configuration the server registers itself as a developer server at a
+local pronto:
+
+| Variable | Default |
+|-|-|
+| `PRONTO_URL` | `http://localhost:5000` |
+| `PRONTO_TOKEN` | `local-dev-token` |
+| `PRONTO_DEVELOPER` | `true` |
+| `GAME_SERVER_NAME` | `LOCAL dev` |
+| `GAME_SERVER_WEBSERVER_PORT` | `8015` |
+| `GAME_SERVER_DOMAIN` | `http://localhost:<port>` |
+
+To change them, export the variables in your shell or put them in the file
+`server/Werewolf/.env.local` (ignored by git). For example, to use the shared
+pronto:
+
+```conf
+PRONTO_URL=https://pronto.2complex.de
+PRONTO_TOKEN=<your token>
+GAME_SERVER_NAME="DEV <your server name>"
+```
+
+## Run the tests
+
+Run `./test.sh` in the project root. It runs all tests and writes an HTML
+report to `TestResults/test-report.html` (ignored by git).
 
 ## Start UI live server
 
@@ -90,8 +125,8 @@ website title.
 ## Local pronto
 
 Pronto is used as a matchmaker and server balancer. It tells the client which
-server to use. Normally there is no reason to not use the existing instance but
-if you want you can spin up your own pronto instance.
+server to use. A local pronto keeps your development setup independent of the
+shared instance, and `build-and-run.sh` uses one by default.
 
 The easiest way to do this, is to clone the pronto project,
 
@@ -99,8 +134,8 @@ The easiest way to do this, is to clone the pronto project,
 git clone https://github.com/Garados007/pronto
 ```
 
-create an empty text file `tokens.txt` in the project root and start the docker
-stack.
+create a text file `tokens.txt` in the pronto project root that contains the
+line `local-dev-token` and start the docker stack.
 
 ```bash
 docker compose up
@@ -108,7 +143,11 @@ docker compose up
 
 This would start pronto at port 5000. The text file `tokens.txt` contains all
 valid tokens with each line representing the whole token. Lines starting with
-`#` are ignored.
+`#` are ignored. Create the file before the first start, otherwise docker
+creates a directory with this name.
 
-After that you have to update the configuration (see above) and if you run the
-UI without docker you have also to update the `ui/common/Config.elm` file.
+The UI asks the pronto from `prontoHost` in `ui/common/Config.elm`
+(`https://pronto.2complex.de` by default). To find a server that is registered
+at your local pronto, change it locally to `http://localhost:5000` and don't
+commit this change. The UI image of the docker stack is built from the same
+file, so this applies there too.
