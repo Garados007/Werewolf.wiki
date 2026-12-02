@@ -527,25 +527,28 @@ Variables:
 
 ### func `choice`
 
-Will be executed if a single option got the majority of all voter. `$choice`
-contains the selected option. `$character` contains the selected character if
-the selected option is one.
+**Required.** Executed with the result of the voting.
 
-If multiple options have the majority, the function `unanimous` will be
-executed. If the voting was cancelled prematurely, neither `choice` nor
-`unanimous` will be executed.
+Without a target or with `target each`: executed if a single option got the
+most votes. `$choice` contains the selected option, `$character` the selected
+character if the option is one. If several options have the most votes,
+`func unanimous` is executed instead.
+
+With `target multi_each`: executed with all options the voter selected.
+`$choices` contains them (without the submit option), `$characters` the
+selected characters out of `$choices`. There is no `func unanimous`.
+
+If nobody voted, `func empty` is executed instead. If the voting was cancelled
+prematurely, no handler is executed.
 
 If `target each` or `target multi_each` was set, `$target` will contain the
 target character for this voting. Otherwise, is the variable `$target` not
 available.
 
-If `target multi_each` was set, a finalized voting will always call the handler
-`func unanimous` and not this one.
-
 | Info | Value |
 |-|-|
 | Return Type | **mut** { Void } |
-| Required | False |
+| Required | True |
 
 Variables:
 
@@ -554,23 +557,21 @@ Variables:
 - `$target`: Character
 - `$character`: Maybe { Character }
 - `$choice`: Character, Option
+- `$characters`: { Character } \[1]
+- `$choices`: { Option } \[1]
 
 ### func `unanimous`
 
-Will be executed if multiple options got the majority of all voter. `$choices`
-contain all the selected options. `$characters` contain the selected characters
-out of `$choices`.
+Executed if several options got the most votes (a tie). `$choices` contains
+these options, `$characters` the characters out of `$choices`.
 
-If only one option has the majority, the function `unanimous` will be executed.
-If the voting was cancelled prematurely, neither `choice` nor `unanimous` will
-be executed.
+Optional. If not defined, the voting is repeated with only the tied options
+(and the same target, voters and viewers).
 
-If `target each` or `target multi_each` was set, `$target` will contain the
-target character for this voting. Otherwise, is the variable `$target` not
-available.
+Not allowed with `target multi_each`: `func choice` gets all results there.
 
-If `target multi_each` was set, a finalized voting will always call this handler
-and not `func choice`. The submit option wont be included in the resulting list.
+If `target each` was set, `$target` will contain the target character for this
+voting. Otherwise, is the variable `$target` not available.
 
 | Info | Value |
 |-|-|
@@ -584,6 +585,28 @@ Variables:
 - `$target`: Character
 - `$characters`: { Character } \[1]
 - `$choices`: { Option } \[1]
+
+### func `empty`
+
+**Required.** Executed if nobody voted, e.g. when the voting timed out or the
+voter of a `target multi_each` voting submitted without selecting anything.
+Defines the result of the voting in this case; an empty body (`func empty { }`)
+means that nothing happens.
+
+If `target each` or `target multi_each` was set, `$target` will contain the
+target character for this voting. Otherwise, is the variable `$target` not
+available.
+
+| Info | Value |
+|-|-|
+| Return Type | **mut** { Void } |
+| Required | True |
+
+Variables:
+
+- `$game`: Mode
+- `$this`: Voting
+- `$target`: Character
 
 ## WinNode
 

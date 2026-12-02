@@ -200,17 +200,31 @@ They are three different voting modes depending on the optional `target` rule:
 
 - `all`: (Default). A single voting is displayed to all recipients and they can
   vote for one option. The option with the most votes will be used as the result
-  and the handler `choice` will be called with it. If multiple options has the
-  most votes the handler `unanimous` will be called to handle such cases.
+  and the handler `choice` will be called with it (`$choice`, and `$character`
+  if the option is a character). If multiple options have the most votes the
+  handler `unanimous` will be called to handle such cases.
 - `each`: The function `func targets` will be evaluated and for each player will
-  be a new voting created. The player can vote for one option but the result
-  wont interefer with other players. The handler `choice` will be executed with
-  the result. If there was a timeout and the player hasn't selected an option
-  the handler `unanimous` will be called.
+  be a new voting created (`$target` is that player). The player can vote for
+  one option but the result wont interfere with other players. The handlers are
+  the same as with `all`.
 - `multi_each`: The same as `each` but the player can select multiple options
   and deselect one if voting for them again. A system option (you don't need to
-  add it manually) is displayed to mark this voting as finished and to start the
-  handler `unanimous`. There is no handler `choice` in this case.
+  add it manually) is displayed to mark this voting as finished. The handler
+  `choice` is called with all selected options (`$choices`, and the selected
+  characters in `$characters`). `func unanimous` is not allowed here.
+
+Every voting defines what happens with its result:
+
+| Handler | Required | Called when |
+|-|-|-|
+| `func choice` | yes | A single option got the most votes (`multi_each`: the voter submitted their selection). |
+| `func unanimous` | no | Several options got the most votes (a tie). `$choices` and `$characters` contain the tied options. If it is not defined, the voting is repeated with only the tied options (same target, voters and viewers). Not allowed with `multi_each`. |
+| `func empty` | yes | Nobody voted, e.g. the voting timed out or a `multi_each` voter submitted nothing. Write `func empty { }` if nothing should happen, but think about it: a voting that spawns itself again here can loop forever. |
+
+If a voting is cancelled before it is finished, no handler is called. A voting
+that has no options or nobody who may vote is not started at all: the server
+logs a warning and sends an error message to the players, because that is a bug
+in the game logic.
 
 A voting can be shown to only specific players and also define if a player is
 allowed to vote for it. A game master with no character assigned can always see
@@ -222,6 +236,11 @@ voting AreYouHappy {
     func voting_option {
         { option Yes, option AlsoYes }
     }
+    func choice {
+        notify Happy;
+    }
+    // nobody answered: nothing happens
+    func empty { }
 }
 ```
 
@@ -242,6 +261,10 @@ That are:
 
 1. Before the start of each scene
 2. After a voting is finished
+
+A win condition is never checked while a sequence is still running. A dying
+character is still enabled until its death sequences are done and must not win
+alone in the meantime.
 
 Every win condition has to be registered in the game mode to be active.
 
@@ -286,11 +309,25 @@ sequence HunterIsKilled {
     step vote {
         spawn voting HunterKill with targets({$target});
     }
-    step die {
-        enabled($target, false);
+    auto step die {
+        notify character HunterKilled({$target});
     }
 }
 ```
+
+A normal `step` waits until the players continue the game (or a timer runs out)
+and is shown in the UI with its title and its number ("step 1 of 2"). An
+`auto step` is for bookkeeping only:
+
+- It runs right after the previous step without waiting. If the first steps of a
+  sequence are auto steps, they run as soon as the sequence is started (at the
+  latest when the next scene starts).
+- It must not spawn a voting or a sequence; the compiler rejects this.
+- It is neither shown nor counted in the UI and needs no language texts.
+- A sequence that only has auto steps is not shown in the UI at all.
+
+If an inherited step and a step with the same name are merged, the merged step
+is only an auto step if both are.
 
 Be careful when inheriting sequences! All inherited steps are executed first and
 in the order of appearance of the inheritance list. If two steps share the same
