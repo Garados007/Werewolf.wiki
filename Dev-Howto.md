@@ -121,6 +121,22 @@ If you want to try out the maintenance mode, just run `docker/update.sh`. This
 will build the new container in background, trigger the maintenance mode in the
 running server instance and restart the server.
 
+### Reverse proxy: block the maintenance endpoint
+
+If the game server is reachable from the internet through a reverse proxy, block
+`/api/maintenance` there. `docker/update.sh` sends its request directly to the
+container on `localhost:8100`, so the proxy doesn't need to pass this path.
+For nginx, add this to the `server { }` block that proxies the game server:
+
+```nginx
+location = /api/maintenance {
+    return 404;
+}
+```
+
+The server also protects the endpoint itself (a key of at least 32 characters,
+a short lockout after a wrong key), but nobody outside needs to reach it.
+
 ## Access development server through the UI
 
 Normally is the development server hidden and pronto wont provide them as game
