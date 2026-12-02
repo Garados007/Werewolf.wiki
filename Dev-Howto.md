@@ -40,9 +40,16 @@ everything running on a development system.
 
     This file is only read by `docker compose`. `build-and-run.sh` ignores it
     (see below).
-5. Add a `maintenance.key` file in the project root with a random string. No
-   trailing whitespace or newline is allowed. This file is used for the docker
-   setup and the `docker/update.sh` script.
+5. Add a `maintenance.key` file in the project root with a random key of at
+   least 32 characters, for example:
+    ```bash
+    openssl rand -hex 32 > maintenance.key
+    ```
+   Leading and trailing whitespace is ignored. This file is used for the docker
+   setup and the `docker/update.sh` script. The server disables the
+   `/api/maintenance` endpoint if the file is missing or the key is shorter than
+   32 characters. After a wrong key all maintenance requests are rejected for 5
+   seconds.
 
 ## Start local server
 
