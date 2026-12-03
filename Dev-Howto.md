@@ -40,17 +40,6 @@ everything running on a development system.
 
     This file is only read by `docker compose`. `build-and-run.sh` ignores it
     (see below).
-5. Add a `maintenance.key` file in the project root with a random key of at
-   least 32 characters, for example:
-    ```bash
-    openssl rand -hex 32 > maintenance.key
-    ```
-   Leading and trailing whitespace is ignored. This file is used for the docker
-   setup and the `docker/update.sh` script. The server disables the
-   `/api/maintenance` endpoint if the file is missing or the key is shorter than
-   32 characters. After a wrong key all maintenance requests are rejected for 5
-   seconds.
-
 ## Start local server
 
 You can start a local server instance easily doing this:
@@ -117,25 +106,27 @@ you want to rebuild the stack) or `-d` (if you want to run this in background).
 This will start the server at port 8100 and the ui on port 8004. You can update
 the `docker-compose.yml` file to use different ones.
 
-If you want to try out the maintenance mode, just run `docker/update.sh`. This
-will build the new container in background, trigger the maintenance mode in the
-running server instance and restart the server.
+The images are also published by CI to `ghcr.io/garados007/werewolf-game`,
+`werewolf-ui` and `werewolf-db` (private for now, so `docker login ghcr.io` with
+a token that has the `read:packages` scope). Use `docker compose pull` instead of
+`--build` to run them; `WEREWOLF_TAG` selects a tag (default `latest`).
 
-### Reverse proxy: block the maintenance endpoint
+### Update a running stack
 
-If the game server is reachable from the internet through a reverse proxy, block
-`/api/maintenance` there. `docker/update.sh` sends its request directly to the
-container on `localhost:8100`, so the proxy doesn't need to pass this path.
-For nginx, add this to the `server { }` block that proxies the game server:
+`docker/update.sh` updates a running stack to the newest images. It pulls them
+(or builds them with `--build`) and then restarts one service at a time, and
+only the services whose image or configuration changed. A run without new
+images changes nothing; `--dry-run` shows what would be restarted.
 
-```nginx
-location = /api/maintenance {
-    return 404;
-}
-```
+A game server that is stopped (`docker stop`, SIGTERM) enters the maintenance
+mode: it accepts no new games, lets running games finish for up to
+`GAME_SERVER_DRAIN_TIMEOUT` seconds (30 minutes by default) and then quits.
+Pronto sends new players to the other servers meanwhile. The compose file sets
+`stop_grace_period: 31m`, which must stay longer than the drain timeout.
 
-The server also protects the endpoint itself (a key of at least 32 characters,
-a short lockout after a wrong key), but nobody outside needs to reach it.
+To update a server automatically, install the systemd units from
+`docker/systemd/` (the steps are in the comments of `werewolf-update.timer`).
+The timer checks for new images 5 to 15 minutes after the previous run finished.
 
 ## Access development server through the UI
 
