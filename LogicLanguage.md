@@ -10,15 +10,24 @@ and search for `werewolf-logic`. This extension is only available in this
 project and not yet published. This extension does only provide syntax
 highlighting.
 
-There is a tool located in `/tools/LogicCompiler` that reads the written logic,
-parses, validates and generates target source code that can then be compiled and
-used by the server. This tool has a lot of checks build in.
+The compiler is located in `/compiler`. It runs as a Roslyn source generator in
+the build of each mode group: it reads the written logic, parses, validates and
+generates the C# code that is compiled into the mode assembly and used by the
+server. Errors are reported with file, line and column in `dotnet build` and in
+the IDE; with any error no code is generated. A small command line tool
+(`/compiler/W5Logic.Cli`) writes the info file for the language files and the
+generated docs.
 
 ## Directory Layout
 
-Each game mode is located in their own directory in `/logic`. In this directory
-you can have one or more `*.w5logic` files and it is also allowed to use nested
-directories. You have to define at least one `mode` in one of these files.
+Game modes are grouped in mode groups. Each mode group is located in its own
+directory `/modes/<group>`, and its logic in `/modes/<group>/logic`. In this
+directory you can have one or more `*.w5logic` files and it is also allowed to
+use nested directories. You have to define at least one `mode` in one of these
+files. Each `mode` is a game mode that players can choose (a "real mode"); all
+real modes of a group share its logic and are built into one assembly
+`Theme.<group>.dll`. See [Compile-time conditions](#compile-time-conditions-if)
+for code that only some modes of a group use.
 
 ## Code Structure
 
@@ -69,8 +78,15 @@ mode MyGameMode {
     win {
         Condition1, Condition2
     }
+    // Optional: flags that `#if` can test. There is no type prefix!
+    flag {
+        Flag1, Flag2
+    }
 }
 ```
+
+A mode can inherit from other modes; it then also has their characters, wins and
+flags.
 
 ### Node `phase`
 
@@ -691,6 +707,155 @@ For all other names is a node searched with the same name and the type of it is
 returned. Similar like to [Typed identifier](#expression-typed-identifier). This
 is only allowed if the name is not used by multiple nodes.
 
+## Template functions
+
+Template functions let you reuse code. A template is declared with
+`template func`, either at the root of a file or inside any node that has
+functions, and is called with a `#` before its name:
+
+```w5logic
+/// True until the village kills the old man.
+template func villager_powers_active() {
+    empty(@all_character | has_character(character OldMan) | has(label OldManKilledByVillage))
+}
+
+scene Healer {
+    func run_on { #villager_powers_active() }
+}
+```
+
+A template is not a function at runtime. The compiler inlines the body at each
+call before it checks the types, so a template can be used wherever its body
+would be valid. If the body has a `spawn` or `notify` statement, the template can
+only be called as a statement.
+
+### How a call works
+
+- **Lookup:** a name is first searched in the node of the call, then in its base
+  nodes (the closest one first; on the same distance the first listed base), then
+  at the root. A call inside a template is searched from the place of the
+  template. Code that a node inherits from a base keeps calling the template of
+  the base. A template that hides a template of a base gives a warning.
+- **Arguments:** every argument is computed exactly once, before the body, in the
+  order of the call, even if the body doesn't use it. This is the same as for a
+  normal function call. Named arguments use the parameter name without `$`:
+  `#minus(b = 3, a = 10)`.
+- **Variables:** the variables that a template declares (`let`, `if let`,
+  `for let`, the variable of `filter`) are its own and never change or hide a
+  variable of the caller. All other variables (`$this`, `$target`, a `let` of the
+  caller, ...) are the ones of the place of the call.
+- **Errors:** an unused or duplicate parameter is an error, and so is a template
+  named `if`, `else` or `end`. An error inside an inlined body names the calls
+  that led to it, e.g. `(in template #inner called at b.w5logic(1,27), ...)`.
+- **Debugging:** the generated code points to the lines of the template, so the
+  debugger steps into templates.
+
+### Pipe into a template
+
+A template can be used on the right side of a pipe. This is a map: the template
+is called for every element of the collection.
+
+```w5logic
+$players | #reveal($reason)
+// is the same as
+for let $x = $players { #reveal($x, $reason) }
+```
+
+The template works on single values, and the left side must be a collection.
+Extra arguments (`$reason`) are computed once per element. If the body has a
+value, the result is the collection of these values; otherwise the pipe is a
+loop. A pipe into a template never filters or adds elements. Chains work:
+`$x | #t(a) | flatten()`.
+
+### Limits
+
+- A template must not call itself, directly or through other templates. The
+  compiler reports such a loop at the call that closes it. The search for loops
+  works without recursion, so even very long chains of templates are fine.
+- At most 10 000 template calls are inlined in one compilation. More is an error
+  ("Too many template calls to inline"). This guards against templates that call
+  each other so often that the generated code grows exponentially.
+
+## Compile-time conditions (`#if`)
+
+`#if` selects statements per real mode when the code is compiled:
+
+```w5logic
+#if (mode Classic && !character Lover)
+    notify ClassicOnly;
+#else
+    notify Other;
+#end
+```
+
+The compiler writes the code once for every real mode of the group and keeps only
+the branch that this mode takes. The chosen branch replaces the `#if` as if its
+statements were written there: a `let` in it is still visible after `#end`, and
+its last statement can be the value of the block.
+
+The condition can only test fixed facts of the mode:
+
+- `mode X`: the mode is `X` or inherits from `X`;
+- `character X`, `win X`: the mode (or one of its bases) lists it;
+- a plain name: a flag from the `flag { ... }` list of the mode. A flag that the
+  mode doesn't list is false;
+- `true`, `false`, `!`, `&&`, `||` and parentheses.
+
+Everything else (phases, variables, function calls, comparisons) is an error, and
+so is a name that no mode of the group knows. Settings that players choose in the
+lobby are no mode facts; use a normal `if` for them. `#if` works for statements
+only, not around nodes. A branch that no real mode takes is still checked for
+names, and gives a warning.
+
+Each real mode only gets the classes of the nodes it uses: its characters and
+wins, all phases, scenes and events of the group, all invariants, and everything
+the code of these nodes names.
+
+## Invariants
+
+An invariant is a rule of the game mode that holds at every quiet moment of a
+game. Invariants are written at the root of any logic file of a mode group and are
+checked for every real mode of the group:
+
+```w5logic
+/// At most one player is the major.
+invariant OneMajor {
+    let $majors = @all_character | has(label Major);
+    assert(length($majors) <= 1, "at most one major", majors = $majors);
+}
+```
+
+`assert(condition, "message", ...)` can only be used inside an invariant. If the
+condition is false, the test reports the invariant, the file and line of the
+`assert`, the message and the other arguments. Extra arguments can have a name
+(`majors = $majors`) or not. Each value is shown in a readable form, e.g. a
+character as `Bob (Werewolf, enabled, labels: [Major])`.
+
+The scenario tests run all invariants at every stable point: after the setup,
+after each action and after each single vote. A step lists all failed asserts.
+The live server never runs them, but the generated code always contains them.
+
+An invariant must not change the game: functions that change the game, `spawn`,
+`notify`, `rand` and `shuffle` are errors. Local variables can still be assigned
+again with `let`. The same read-only rule applies to the functions that
+invariants run: `view`, `can_vote` and `can_view` of any node.
+
+Some functions and variables can only be used inside invariants:
+
+| Name | Value |
+|-|-|
+| `role($c)` | the true role of a character |
+| `seen_role($viewer, $target)` | the role the viewer sees (runs the `view` functions) |
+| `voters($v)` | the characters that may vote in a voting |
+| `choice($v, $c)` | what `$c` voted for (optional) |
+| `options($v)` | the options of a voting |
+| `$phase`, `$scene` | the current phase and scene (optional) |
+| `$game_running` | true while a game runs |
+| `$game_over` | true when the results of a finished game are available |
+| `@winner` | the winning characters (empty while the game runs) |
+
+Templates and `#if` work inside invariants.
+
 ## Types
 
 All statements produce a return type and each variable has one assigned to it.
@@ -795,8 +960,10 @@ Limits that have a prevention build in:
    the same result as if you asked for an element that doesn't exists.
 3. You can only loop over all elements of an existing collection. It is not
    possible to iterate manually.
-4. They are no custom functions build in. This makes the language simpler and
-   also prevents the problem with infinite function recursions. You should
-   rethink you logic if you really need custom functions to simplify your
-   workload. If its still required, create an issue at Github to add this as a
-   build in function to the language - it might be usefull at other places too.
+4. There are no functions that call each other at runtime. Code can be reused
+   with [template functions](#template-functions), which the compiler inlines.
+   A template that calls itself is a compile error, and at most 10 000
+   template calls are inlined in one compilation.
+5. The parser accepts at most 300 nested rules (e.g. deeply nested expressions
+   or blocks). Deeper code is reported as an error instead of crashing the
+   compiler.
