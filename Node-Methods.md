@@ -686,3 +686,18 @@ Variables:
 - `$game`: Mode
 - `$this`: Event
 
+## Invariant
+
+`invariant name { ... }` at the root of a file: a rule that holds at every stable
+point of a game. The body reads the game and reports broken rules with `assert`; it
+must not change the game or use random numbers. The tests run the invariants, the
+server never does.
+
+Variables:
+
+- `$game`: Mode
+- `$phase`: Maybe { Phase }. The current phase; empty before the start and after the end of the game.
+- `$scene`: Maybe { Scene }. The current scene; empty without a phase.
+- `$game_running`: Bool. True while a game runs; false before the first start and after the end.
+- `$game_over`: Bool. True if the results of a finished game are available; false before the first start and while a game runs.
+
