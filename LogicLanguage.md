@@ -726,8 +726,24 @@ scene Healer {
 
 A template is not a function at runtime. The compiler inlines the body at each
 call before it checks the types, so a template can be used wherever its body
-would be valid. If the body has a `spawn` or `notify` statement, the template can
-only be called as a statement.
+would be valid. If the last statement of the body is an expression, the call has
+its value and can be used as an expression; the statements before it run first,
+also `spawn` and `notify`:
+
+```w5logic
+template func warn_and_count($c) {
+    notify CountChecked;
+    length($c)
+}
+
+scene Example {
+    func start { #warn_and_count(@character) > 2 }
+}
+```
+
+Code that must not change the game (invariants and the functions they run, see
+[Invariants](#invariants)) can't call a template whose body changes the game,
+neither as a statement nor in an expression.
 
 ### How a call works
 
@@ -854,7 +870,8 @@ Some functions and variables can only be used inside invariants:
 | `$game_over` | true when the results of a finished game are available |
 | `@winner` | the winning characters (empty while the game runs) |
 
-Templates and `#if` work inside invariants.
+Templates and `#if` work inside invariants. The body of a template that is called
+there must only read the game, too.
 
 ## Types
 
