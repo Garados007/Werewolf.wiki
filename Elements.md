@@ -90,7 +90,7 @@ dies without a shot. Nobody else sees the role.
 A villager whom the village spares when it votes them out ([label IdiotShowToVillage](#label-idiotshowtovillage)).
 
 The revealed Idiot loses their vote and can't become the major. This only works while no
-[character OldMan](#character-oldman) was killed; if the village kills the old man, a revealed Idiot dies with him.
+[character OldMan](#character-oldman) was killed; if the village kills the old man, a revealed Idiot dies too.
 
 #### `func view`
 
@@ -164,7 +164,7 @@ The werewolves see each other's role and win when only werewolves are left alive
 A villager with one heal potion and one death potion, each usable once ([scene Witch](#scene-witch)).
 
 The heal potion saves a victim of the werewolves, the death potion kills a player who isn't
-their victim, also the Witch herself. Nobody else sees the role, also not another Witch: several
+their victim, also the Witch themselves. Nobody else sees the role, also not another Witch: several
 of them act independently.
 
 #### `func create`
@@ -261,7 +261,7 @@ The game starts with this phase if no player is an [character Angel](#character-
 | [ThreeBrothers](#scene-threebrothers) | Each night after the [scene TwoSisters](#scene-twosisters): the [character ThreeBrothers](#character-threebrothers) wake up and talk in their chat ([voting ThreeBrothers](#voting-threebrothers)). |
 | [TwoSisters](#scene-twosisters) | Each night after the [scene Flutist](#scene-flutist): the [character TwoSisters](#character-twosisters) wake up and talk in their chat ([voting TwoSisters](#voting-twosisters)). |
 | [Werewolf](#scene-werewolf) | Each night: the werewolves choose their victim ([voting Werewolf_SelectTarget](#voting-werewolf_selecttarget)). |
-| [Witch](#scene-witch) | Each night after the werewolves: every living [character Witch](#character-witch) may use her potions. |
+| [Witch](#scene-witch) | Each night after the werewolves: every living [character Witch](#character-witch) may use their potions. |
 
 ### scene Amor
 
@@ -356,12 +356,12 @@ in the chat of this scene.
 
 ### scene Witch
 
-Each night after the werewolves: every living [character Witch](#character-witch) may use her potions.
+Each night after the werewolves: every living [character Witch](#character-witch) may use their potions.
 
 A witch with the heal potion may save the werewolves' victim ([voting Witch_HealPotion](#voting-witch_healpotion)); a witch
 with the death potion may kill a player ([voting Witch_DeathPotion](#voting-witch_deathpotion)). The scene is skipped
 when the villagers have lost their powers. Each Witch talks with the game master in a chat room of
-her own `witch`, which ends with the scene; nobody writes in the chat of the scene.
+their own `witch`, which ends with the scene; nobody writes in the chat of the scene.
 
 ## Labels
 
@@ -382,7 +382,7 @@ her own `witch`, which ends with the scene; nobody writes in the chat of the sce
 | [LovedOne](#label-lovedone) | Marks a lover chosen by an [character Amor](#character-amor). |
 | [Major](#label-major) | The major of the village: they break a tie in the daily vote ([voting DailyVotingByMajor](#voting-dailyvotingbymajor)). |
 | [MajorLost](#label-majorlost) | The title of the major is lost for good: no major is elected any more ([scene Major](#scene-major)). |
-| [OldManAdditionalLive](#label-oldmanadditionallive) | The extra life of the [character OldMan](#character-oldman): he survives the first attack of the werewolves. |
+| [OldManAdditionalLive](#label-oldmanadditionallive) | The extra life of the [character OldMan](#character-oldman): they survive the first attack of the werewolves. |
 | [OldManKilledByVillage](#label-oldmankilledbyvillage) | Marks an [character OldMan](#character-oldman) whom the village killed: from then on the villagers have no powers. |
 | [ProtectedByHealer](#label-protectedbyhealer) | Marks the player a [character Healer](#character-healer) protects from the werewolves ([scene NightKills](#scene-nightkills)). |
 | [ScapeGoatWasKilledByVillage](#label-scapegoatwaskilledbyvillage) | Marks a [character ScapeGoat](#character-scapegoat) who dies for a tied daily vote: their death starts [sequence ScapeGoatKill](#sequence-scapegoatkill). |
@@ -465,7 +465,7 @@ powers, and [sequence ScapeGoatKill](#sequence-scapegoatkill) for a [character S
 [sequence KillCharacter](#sequence-killcharacter) disables the player. A dying [character Healer](#character-healer) ends their protection, the
 partner of a lover dies of grief ([label LovedCrush](#label-lovedcrush)) unless they are already dying or are a
 victim of the werewolves or a witch tonight, and if the village killed the [character OldMan](#character-oldman), a
-revealed [character Idiot](#character-idiot) dies with him.
+revealed [character Idiot](#character-idiot) dies too.
 
 ### label LovedCrush
 
@@ -513,9 +513,9 @@ The game gets it when the village reveals an [character Idiot](#character-idiot)
 
 ### label OldManAdditionalLive
 
-The extra life of the [character OldMan](#character-oldman): he survives the first attack of the werewolves.
+The extra life of the [character OldMan](#character-oldman): they survive the first attack of the werewolves.
 
-It is only used up if neither a [character Healer](#character-healer) nor a heal potion saved him ([scene NightKills](#scene-nightkills)).
+It is only used up if neither a [character Healer](#character-healer) nor a heal potion saved them ([scene NightKills](#scene-nightkills)).
 
 ### label OldManKilledByVillage
 
@@ -523,7 +523,7 @@ Marks an [character OldMan](#character-oldman) whom the village killed: from the
 
 Amor, Healer, Oracle, Witch, Girl, sisters and brothers no longer act, the [character Hunter](#character-hunter) dies
 without a shot, the [character ScapeGoat](#character-scapegoat) can't choose the voters, and a revealed
-[character Idiot](#character-idiot) dies with him.
+[character Idiot](#character-idiot) dies too.
 
 ### label ProtectedByHealer
 
@@ -633,9 +633,9 @@ the Flutist sees the voting.
 One voting per living [character Girl](#character-girl) during the werewolves' vote: spy ([option Spy](#option-spy)) or not.
 
 A spying Girl learns the role of each werewolf with the chance `werewolves / living players`;
-each werewolf learns her role with the chance `1 / living players`. If the werewolves finish
-their vote first, the voting is cancelled and the Girl doesn't spy. While the villagers have
-lost their powers, nobody gets this voting.
+each werewolf learns the role of the Girl with the chance `1 / living players`. If the
+werewolves finish their vote first, the voting is cancelled and the Girl doesn't spy. While the
+villagers have lost their powers, nobody gets this voting.
 
 ### voting HealerProtection
 
@@ -705,7 +705,7 @@ voting, and a tie repeats it. Any result, also none, cancels the open [voting Gi
 
 One voting per living [character Witch](#character-witch) with the death potion: kill a player or not.
 
-The options are the living players who aren't the werewolves' victim, also the Witch herself.
+The options are the living players who aren't the werewolves' victim, also the Witch themselves.
 Choosing a player uses the potion ([label WitchSelectedTarget](#label-witchselectedtarget)). Only the Witch sees the voting.
 
 ### voting Witch_HealPotion
@@ -788,7 +788,7 @@ from 0 to `$size` and back, other numbers keep the old one.
 
 ### `template func reveal_idiot($idiot)`
 
-The village spares the voted-out idiot and reveals him: he loses his vote. If he was the major,
+The village spares the voted-out idiot and reveals them: they lose their vote. If they were the major,
 the title is lost for good and no major is elected any more.
 
 ### `template func villager_powers_active()`
