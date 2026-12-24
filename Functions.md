@@ -77,6 +77,19 @@ let $newLabel = add($target, label MyLabel, num=1, name="name");
 | Arg `<args...>` | Any |
 | Return Type | **mut** { Label } |
 
+### `add_to_chat(<room>, <characters>)`
+
+Adds `<characters>` (a character or a collection) to chat rooms: all rooms with the name
+`"<room>"` (a text in quotes), the room with the id `<room>` or every room of a collection
+of ids. Returns the ids of these rooms. A new member sees only the messages from now on;
+characters who are already members stay members.
+
+| Info | Value |
+|-|-|
+| Arg `<room>` | { String, ChatId } \[1] |
+| Arg `<characters>` | { Character } \[1] |
+| Return Type | **mut** { ChatId } \[1] |
+
 ### `any(<col>)`
 
 Returns true if `<col>` contains at least one element.
@@ -194,6 +207,27 @@ doesn't exist in `<col>` an empty collection will be returned.
 | Arg `<col>` | { Any } \[2] |
 | Return Type | Any |
 
+### `get_chat_members(<room>)`
+
+The members of chat rooms, each character once: of all rooms with the name `"<room>"`
+(a text in quotes), of the room with the id `<room>` or of every room of a collection
+of ids.
+
+| Info | Value |
+|-|-|
+| Arg `<room>` | { String, ChatId } \[1] |
+| Return Type | { Character } \[1] |
+
+### `get_chats(["<name>"])`
+
+The ids of the chat rooms with the name `"<name>"` (a text in quotes), ordered by
+their creation. Without a name: the ids of all chat rooms.
+
+| Info | Value |
+|-|-|
+| Arg `<name>` | String |
+| Return Type | { ChatId } \[1] |
+
 ### `get_with(<label>, <type>, <field>)`
 
 Access the `<field>` of the specified `<label>` instance, which was set when adding the
@@ -300,6 +334,17 @@ Only allowed inside an invariant.
 | Arg `<voting>` | Voting |
 | Return Type | { Option } \[1] |
 
+### `pin_chat_to_current_scene(<room>)`
+
+Pins chat rooms to the current scene: they are removed when the game leaves the scene.
+`<room>` is the name of rooms (a text in quotes), an id or a collection of ids. Returns
+the ids of these rooms. Outside of a scene it does nothing.
+
+| Info | Value |
+|-|-|
+| Arg `<room>` | { String, ChatId } \[1] |
+| Return Type | **mut** { ChatId } \[1] |
+
 ### `rand(<max>)`
 
 Returns a random number between 0 and `<max>`-1.
@@ -318,6 +363,30 @@ Remove all `<label>` to all `<target>`.
 | Arg `<target>` | Mode, Phase, Scene, Character, Voting |
 | Arg `<label>` | Label |
 | Return Type | **mut** { Void } |
+
+### `remove_chat(<room>)`
+
+Removes chat rooms: all rooms with the name `"<room>"` (a text in quotes), the room
+with the id `<room>` or every room of a collection of ids. Rooms that don't exist are
+ignored.
+
+| Info | Value |
+|-|-|
+| Arg `<room>` | { String, ChatId } \[1] |
+| Return Type | **mut** { Void } |
+
+### `remove_from_chat(<room>, <characters>)`
+
+Removes `<characters>` (a character or a collection) from chat rooms: all rooms with the
+name `"<room>"` (a text in quotes), the room with the id `<room>` or every room of a
+collection of ids. Returns the ids of these rooms. Characters who aren't members are
+ignored.
+
+| Info | Value |
+|-|-|
+| Arg `<room>` | { String, ChatId } \[1] |
+| Arg `<characters>` | { Character } \[1] |
+| Return Type | **mut** { ChatId } \[1] |
 
 ### `role(<character>)`
 
@@ -387,6 +456,23 @@ order.
 |-|-|
 | Arg `<col>` | { Any } \[1] |
 | Return Type | { Any } \[1] |
+
+### `spawn_chat("<name>", <members>)`
+
+Creates a chat room besides the chat of the scene and returns its id. `<members>` (a
+character or a collection) read and write in it, alive or dead. The game master who
+doesn't play reads and writes every room, and a dead player who may see all roles
+reads every room. A member sees only the messages from the time they joined.
+
+`<name>` must be a text in quotes: the client shows the text `theme.chat.<name>` of the
+language files with each message of the room. Several rooms can have the same name
+(e.g. one night room per witch). All rooms end with the game.
+
+| Info | Value |
+|-|-|
+| Arg `<name>` | String |
+| Arg `<members>` | { Character } \[1] |
+| Return Type | **mut** { ChatId } |
 
 ### `split(<count>, <col>)`
 

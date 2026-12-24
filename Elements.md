@@ -268,7 +268,8 @@ The game starts with this phase if no player is an [character Angel](#character-
 The first night of the game: every [character Amor](#character-amor) chooses two lovers ([voting AmorSelection](#voting-amorselection)).
 
 The scene runs while a living Amor still has the [label AmorVoteRight](#label-amorvoteright) and the villagers have their
-powers. Only Amors write in its chat.
+powers. Each of these Amors talks with the game master in a chat room of their own `amor`, which
+ends with the scene; nobody writes in the chat of the scene.
 
 ### scene AngelReset
 
@@ -294,14 +295,17 @@ If that player is the [character OldMan](#character-oldman), the villagers lose 
 Each night after the [scene Witch](#scene-witch): every living [character Flutist](#character-flutist) enchants one player
 ([voting FlutistSelection](#voting-flutistselection)).
 
-Only flutists write in the chat of this scene.
+Each Flutist talks with the game master in a chat room of their own `flutist`, which ends with the
+scene; nobody writes in the chat of the scene.
 
 ### scene Healer
 
 Each night before the werewolves: every living [character Healer](#character-healer) protects one player
 ([voting HealerProtection](#voting-healerprotection)).
 
-The scene is skipped when the villagers have lost their powers. Only healers write in its chat.
+The scene is skipped when the villagers have lost their powers. Each Healer talks with the game
+master in a chat room of their own `healer`, which ends with the scene; nobody writes in the chat
+of the scene.
 
 ### scene Major
 
@@ -325,7 +329,9 @@ die tonight are announced together; then the werewolves' victims and the witches
 Each night before the werewolves: every living [character Oracle](#character-oracle) looks at one player's role
 ([voting OracleView](#voting-oracleview)).
 
-The scene is skipped when the villagers have lost their powers. Only oracles write in its chat.
+The scene is skipped when the villagers have lost their powers. Each Oracle talks with the game
+master in a chat room of their own `oracle`, which ends with the scene; nobody writes in the chat
+of the scene.
 
 ### scene ThreeBrothers
 
@@ -354,7 +360,8 @@ Each night after the werewolves: every living [character Witch](#character-witch
 
 A witch with the heal potion may save the werewolves' victim ([voting Witch_HealPotion](#voting-witch_healpotion)); a witch
 with the death potion may kill a player ([voting Witch_DeathPotion](#voting-witch_deathpotion)). The scene is skipped
-when the villagers have lost their powers. Only witches write in its chat.
+when the villagers have lost their powers. Each Witch talks with the game master in a chat room of
+her own `witch`, which ends with the scene; nobody writes in the chat of the scene.
 
 ## Labels
 
@@ -747,6 +754,8 @@ the villagers have their powers.
 ### sequence KillCharacter
 
 Disables a killed player after all other sequences of their death are done.
+
+The dead talk in their own chat room `dead`: the first death opens it, later deaths join it.
 
 ### sequence MajorInheritance
 

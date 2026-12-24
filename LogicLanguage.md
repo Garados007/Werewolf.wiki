@@ -873,6 +873,39 @@ Some functions and variables can only be used inside invariants:
 Templates and `#if` work inside invariants. The body of a template that is called
 there must only read the game, too.
 
+## Chat rooms
+
+Besides the chat of the current scene, the logic can open chat rooms. A room
+has a name, members and an id of the type **ChatId**. The members read and
+write in it, alive or dead. The game master who doesn't play reads and writes in
+every room, and a dead player who may see all roles reads every room. The other
+players and guests don't see a room at all. All rooms end with the game.
+
+The name is a text in quotes (letters, digits, `_` and `-`, starting with a
+letter). The client shows the text `theme.chat.<name>` of the language files
+with each message of the room, so every theme of the mode needs this text.
+Several rooms can have the same name, e.g. one room per witch. The client then
+numbers them and shows who writes in a room.
+
+```w5logic
+scene Witch {
+    // nobody writes in the chat of the scene ...
+    func can_message { false }
+    func start {
+        // ... but each witch talks with the game master in a room of their own,
+        // which ends with the scene
+        for let $player = @character | has_character(character Witch) {
+            pin_chat_to_current_scene(spawn_chat("witch", $player));
+        }
+    }
+}
+```
+
+The functions `spawn_chat`, `remove_chat`, `add_to_chat`, `remove_from_chat`,
+`pin_chat_to_current_scene`, `get_chat_members` and `get_chats` are
+described in `Functions.md`. Except for `spawn_chat`, they take the name of
+rooms (all rooms with this name), an id or a collection of ids.
+
 ## Types
 
 All statements produce a return type and each variable has one assigned to it.
@@ -896,6 +929,9 @@ The following types are supported:
 - **Win**: Represents the instance of a win condition
 - **Sequence**: Represents the instance of a sequence
 - **Event**: Represents the instance of an event
+- **ChatId**: The id of a chat room (see [Chat rooms](#chat-rooms)). It only
+  supports `==` and `!=` and can be part of a collection. It can't be stored
+  in a label.
 - **...Type**: The type information of **Mode**, **Phase**, **Scene**,
   **Label**, **Character**, **Voting**, **Option**, **Win**, **Sequence** or
   **Event**. There is no instance!
